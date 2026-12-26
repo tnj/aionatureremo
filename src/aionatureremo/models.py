@@ -39,6 +39,19 @@ class User:
         return cls(id=str(data["id"]), nickname=str(data.get("nickname") or ""))
 
 
+@dataclass(frozen=True, slots=True)
+class Home:
+    """A home the account belongs to."""
+
+    id: str
+    name: str
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Home:
+        """Build from an API payload."""
+        return cls(id=str(data["id"]), name=str(data.get("name") or ""))
+
+
 EVENT_TEMPERATURE = "te"
 EVENT_HUMIDITY = "hu"
 EVENT_ILLUMINATION = "il"

@@ -20,6 +20,7 @@ from .models import (
     Appliance,
     Device,
     EchonetLiteAppliance,
+    Home,
     LightState,
     RateLimit,
     TVState,
@@ -107,6 +108,16 @@ class NatureRemoClient:
         """Return all Nature Remo devices on the account."""
         data = await self._request("GET", "/1/devices")
         return [Device.from_dict(item) for item in data]
+
+    async def get_homes(self) -> list[Home]:
+        """Return all homes the account belongs to."""
+        data = await self._request("GET", "/1/homes")
+        return [Home.from_dict(item) for item in data or []]
+
+    async def get_home_devices(self, home_id: str) -> list[Device]:
+        """Return the Nature Remo devices in one home."""
+        data = await self._request("GET", f"/1/homes/{home_id}/devices")
+        return [Device.from_dict(item) for item in data or []]
 
     async def set_temperature_offset(self, device_id: str, offset: int) -> Device:
         """Set the temperature offset (device-specific integer steps)."""
