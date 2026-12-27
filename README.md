@@ -17,6 +17,10 @@ async with aiohttp.ClientSession() as session:
 
 Get an access token at https://home.nature.global/.
 
+`get_devices()` returns the devices of every home the account belongs to.
+To tell which home a device belongs to, list the homes with `get_homes()`
+and fetch the devices of each one with `get_home_devices(home_id)`.
+
 The Nature Remo E API (`/1/echonetlite/appliances` — smart meters and,
 per Nature's docs, storage batteries / solar / EV chargers / water
 heaters) is exposed via `get_echonetlite_appliances()` and

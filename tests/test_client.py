@@ -15,6 +15,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 from aionatureremo import (
+    Home,
     NatureRemoApiError,
     NatureRemoAuthError,
     NatureRemoClient,
@@ -294,6 +295,51 @@ async def test_get_devices(client: NatureRemoClient, fake_api: FakeNatureApi) ->
     assert len(devices) == 1
     assert devices[0].id == "device-1"
     assert devices[0].events["te"].value == 26.4
+
+
+async def test_get_homes(client: NatureRemoClient, fake_api: FakeNatureApi) -> None:
+    """Homes endpoint parses into a list of Home."""
+    fake_api.respond(
+        "GET",
+        "/1/homes",
+        payload=[
+            {"id": "home-1", "name": "My Home", "users": []},
+            {"id": "home-2", "name": "Office", "users": None},
+        ],
+    )
+
+    homes = await client.get_homes()
+
+    assert homes == [
+        Home(id="home-1", name="My Home"),
+        Home(id="home-2", name="Office"),
+    ]
+
+
+async def test_get_home_devices(
+    client: NatureRemoClient, fake_api: FakeNatureApi
+) -> None:
+    """Only the requested home's devices are fetched, as Device objects."""
+    fake_api.respond(
+        "GET",
+        "/1/homes/home-1/devices",
+        payload=[{"id": "device-1", "name": "Living Remo"}],
+    )
+
+    devices = await client.get_home_devices("home-1")
+
+    assert [device.id for device in devices] == ["device-1"]
+
+
+async def test_home_endpoints_null_body(
+    client: NatureRemoClient, fake_api: FakeNatureApi
+) -> None:
+    """The API spec marks both arrays as nullable; null means no items."""
+    fake_api.respond("GET", "/1/homes", body="null")
+    fake_api.respond("GET", "/1/homes/home-1/devices", body="null")
+
+    assert await client.get_homes() == []
+    assert await client.get_home_devices("home-1") == []
 
 
 async def test_set_temperature_offset(

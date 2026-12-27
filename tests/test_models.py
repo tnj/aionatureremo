@@ -13,11 +13,35 @@ from aionatureremo import (
     Device,
     EchonetLiteAppliance,
     FloorHeater,
+    Home,
     Light,
     LightProjector,
     Signal,
     SmartMeter,
 )
+
+
+def test_home_from_dict() -> None:
+    """A home parses; fields the library does not model are ignored."""
+    home = Home.from_dict(
+        {
+            "id": "home-1",
+            "name": "My Home",
+            "users": [
+                {
+                    "id": "user-1",
+                    "nickname": "Alice",
+                    "role": "owner",
+                    "location_state": "unknown",
+                    "joined_at": "2025-01-01T00:00:00Z",
+                }
+            ],
+            "breaker_capacity": 40,
+        }
+    )
+
+    assert home == Home(id="home-1", name="My Home")
+
 
 DEVICE_PAYLOAD = {
     "id": "device-1",
